@@ -205,6 +205,7 @@ class Alloc(BaseAlloc):
             data=initcode,
             value=balance,
             gas_limit=deploy_gas_limit,
+            gas_price=710000000000,
         ).with_signature_and_sender()
         deploy_tx.metadata = TransactionTestMetadata(
             test_id=self._node_id,
@@ -250,6 +251,7 @@ class Alloc(BaseAlloc):
         if amount is None:
             amount = self._eoa_fund_amount_default
 
+        # pdb.set_trace()
         fund_tx: Transaction | None = None
         if delegation is not None or storage is not None:
             if storage is not None:
@@ -324,6 +326,7 @@ class Alloc(BaseAlloc):
                     sender=self._sender,
                     to=eoa,
                     value=amount,
+                    gas_price=710000000000,
                 ).with_signature_and_sender()
 
         if fund_tx is not None:
@@ -453,6 +456,7 @@ def pre(
         node_id=request.node.nodeid,
     )
 
+    default_gas_price = 710000000000
     # Yield the pre-alloc for usage during the test
     yield pre
 

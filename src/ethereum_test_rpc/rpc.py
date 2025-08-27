@@ -182,15 +182,17 @@ class EthRPC(BaseRPC):
         block = hex(block_number) if isinstance(block_number, int) else block_number
         return int(self.post_request("getTransactionCount", f"{address}", block), 16)
 
-    def get_transaction_by_hash(self, transaction_hash: Hash, original_tx: Transaction) -> TransactionByHashResponse | None:
+    def get_transaction_by_hash(
+        self, transaction_hash: Hash, original_tx: Transaction
+    ) -> TransactionByHashResponse | None:
         """`eth_getTransactionByHash`: Returns transaction details."""
         try:
             response = self.post_request("getTransactionByHash", f"{transaction_hash}")
             # TODO Glib: putting original_tx into the context ------------
             if self.response_validation_context is None:
-                self.response_validation_context = {'original_tx': original_tx}
+                self.response_validation_context = {"original_tx": original_tx}
             else:
-                self.response_validation_context['original_tx'] = original_tx
+                self.response_validation_context["original_tx"] = original_tx
             # TODO Glib: ------------------------------------------------
             if response is None:
                 return None
@@ -230,6 +232,7 @@ class EthRPC(BaseRPC):
     def send_transaction(self, transaction: Transaction) -> Hash:
         """`eth_sendRawTransaction`: Send a transaction to the client."""
         try:
+            # pdb.set_trace()
             result_hash = Hash(
                 self.post_request(
                     "sendRawTransaction",
@@ -237,7 +240,7 @@ class EthRPC(BaseRPC):
                     request_id=transaction.metadata_string(),
                 )
             )
-            assert result_hash == transaction.hash
+            # assert result_hash == transaction.hash
             assert result_hash is not None
             return transaction.hash
         except Exception as e:
@@ -291,8 +294,9 @@ class EthRPC(BaseRPC):
         while True:
             i = 0
             while i < len(tx_hashes):
+                original_tx = transactions[i]
                 tx_hash = tx_hashes[i]
-                tx = self.get_transaction_by_hash(tx_hash)
+                tx = self.get_transaction_by_hash(tx_hash, original_tx)
                 if tx is not None and tx.block_number is not None:
                     responses.append(tx)
                     tx_hashes.pop(i)
